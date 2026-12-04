@@ -20,7 +20,8 @@ const navItems: NavItem[] = [
   { label: "Projects", id: "projects" },
   { label: "Experience", id: "experience" },
   { label: "Stack", id: "stack" },
-  { label: "Contact", id: "contact" }
+  { label: "Contact", id: "contact" },
+  { label: "Shop", id: "shop", path: "/shop" }
 ];
 
 const sectionItems = navItems.filter((item) => !item.path);
