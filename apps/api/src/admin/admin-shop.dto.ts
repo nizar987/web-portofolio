@@ -91,3 +91,24 @@ export class CouponActiveDto {
   @IsBoolean()
   active!: boolean;
 }
+
+export class GoalDto {
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  title!: string;
+
+  @Transform(trim)
+  @IsString()
+  @MaxLength(1000)
+  description!: string;
+
+  @IsInt()
+  @Min(MIN_CHARGE)
+  @Max(1_000_000_000)
+  target!: number;
+
+  @IsBoolean()
+  active!: boolean;
+}

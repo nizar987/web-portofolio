@@ -3,15 +3,19 @@
 import { LogOut } from "lucide-react";
 import { useState } from "react";
 import { CouponsView } from "./CouponsView";
+import { DonationsView } from "./DonationsView";
+import { PreordersView } from "./PreordersView";
 import { ProductsView } from "./ProductsView";
 import { SalesView } from "./SalesView";
 
-type Section = "sales" | "products" | "coupons";
+type Section = "sales" | "products" | "coupons" | "preorders" | "donations";
 
 const sections: { id: Section; label: string }[] = [
   { id: "sales", label: "Sales" },
   { id: "products", label: "Products" },
-  { id: "coupons", label: "Coupons" }
+  { id: "coupons", label: "Coupons" },
+  { id: "preorders", label: "Pre-orders" },
+  { id: "donations", label: "Donations" }
 ];
 
 interface CmsShellProps {
@@ -30,11 +34,11 @@ export function CmsShell({ token, onSignOut }: CmsShellProps) {
             <p className="hidden font-mono text-meta uppercase text-paper-faint sm:block">
               <span className="text-signal">CMS</span> / Shop
             </p>
-            <nav aria-label="CMS sections" className="flex gap-1">
+            <nav aria-label="CMS sections" className="-mx-1 flex gap-1 overflow-x-auto px-1">
               {sections.map((item) => (
                 <button
                   aria-current={section === item.id ? "page" : undefined}
-                  className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors ${
                     section === item.id ? "bg-paper text-ink" : "text-paper-dim hover:text-paper"
                   }`}
                   key={item.id}
@@ -62,6 +66,8 @@ export function CmsShell({ token, onSignOut }: CmsShellProps) {
         {section === "sales" ? <SalesView onSessionExpired={onSignOut} token={token} /> : null}
         {section === "products" ? <ProductsView onSessionExpired={onSignOut} token={token} /> : null}
         {section === "coupons" ? <CouponsView onSessionExpired={onSignOut} token={token} /> : null}
+        {section === "preorders" ? <PreordersView onSessionExpired={onSignOut} token={token} /> : null}
+        {section === "donations" ? <DonationsView onSessionExpired={onSignOut} token={token} /> : null}
       </main>
     </div>
   );

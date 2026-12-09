@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, stagger } from "animejs";
-import { Download, Menu, X } from "lucide-react";
+import { Download, Heart, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +21,8 @@ const navItems: NavItem[] = [
   { label: "Experience", id: "experience" },
   { label: "Stack", id: "stack" },
   { label: "Contact", id: "contact" },
-  { label: "Shop", id: "shop", path: "/shop" }
+  { label: "Shop", id: "shop", path: "/shop" },
+  { label: "Pre-order", id: "pre-order", path: "/pre-order" }
 ];
 
 const sectionItems = navItems.filter((item) => !item.path);
@@ -164,6 +165,14 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            aria-current={pathname === "/donate" ? "page" : undefined}
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-signal px-4 text-sm font-medium text-signal-ink transition-colors duration-200 hover:bg-signal-soft"
+            href="/donate"
+          >
+            <Heart aria-hidden="true" size={15} />
+            Donate
+          </Link>
           <a
             className="hidden h-9 items-center gap-2 rounded-full border border-ink-line-strong px-4 text-sm text-paper transition-colors duration-200 hover:border-paper-faint hover:bg-ink-raised sm:inline-flex"
             download="Muhammad_Nizar_Aulia_CV.docx"

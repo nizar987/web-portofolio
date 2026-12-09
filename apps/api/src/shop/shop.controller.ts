@@ -17,10 +17,12 @@ import {
   type RawBodyRequest
 } from "@nestjs/common";
 import { RateLimiter } from "../rate-limiter";
-import { CheckoutDto, QuoteDto } from "./checkout.dto";
+import { CheckoutDto, PreorderDto, QuoteDto } from "./checkout.dto";
 import { couponProblemMessages, couponsStore, normalizeCode, priceWith, type Coupon } from "./coupons.store";
+import { donationsStore } from "./donations.store";
 import { createPayment } from "./kqris.client";
 import { ordersStore } from "./orders.store";
+import { preorderApps, preordersStore } from "./preorders.store";
 import { productsStore, type Product } from "./products.store";
 import { isValidSignature } from "./signature";
 
@@ -58,6 +60,7 @@ export class ShopController {
   private readonly checkoutLimiter = new RateLimiter(5, 10 * 60 * 1000, "Too many checkout attempts. Try again in a few minutes.");
   // Caps coupon guessing.
   private readonly quoteLimiter = new RateLimiter(20, 10 * 60 * 1000, "Too many coupon checks. Try again in a few minutes.");
+  private readonly preorderLimiter = new RateLimiter(5, 10 * 60 * 1000, "Too many sign-ups. Try again in a few minutes.");
   // shortcut: in-memory, so seen deliveries reset on restart and are per instance; move to Redis if the API scales out.
   private readonly seenDeliveries = new Set<string>();
 
@@ -91,6 +94,16 @@ export class ShopController {
     const product = this.purchasable(request.slug);
     const coupon = this.usableCoupon(request.coupon, product.slug);
     return { ...priceWith(product.price, coupon), coupon: coupon.code };
+  }
+
+  @Post("shop/preorders")
+  @HttpCode(HttpStatus.OK)
+  preorder(@Body() signup: PreorderDto, @Req() request: IncomingRequest) {
+    this.preorderLimiter.consume(request.ip ?? "unknown");
+    if (!Object.hasOwn(preorderApps, signup.slug)) throw new NotFoundException("This app does not take pre-orders.");
+    preordersStore().add(signup.slug, { name: signup.name?.trim() ?? "", email: signup.email.trim() });
+    // Same answer for a repeat sign-up, so the form never reveals who is already on a list.
+    return { ok: true };
   }
 
   @Post("checkout")
@@ -147,12 +160,10 @@ export class ShopController {
     const payment = request.body as PaymentSuccess;
     if (payment.token) {
       // Throwing here answers non-2xx, so KQRIS retries instead of the payment being lost.
-      const known = ordersStore().markPaid(payment.token, {
-        totalAmount: payment.total_amount ?? null,
-        issuer: payment.issuer ?? null,
-        paidAt: payment.paid_at ?? null
-      });
-      if (!known) this.logger.warn(`Paid token ${payment.token} has no saved order (created outside this shop?).`);
+      const paid = { totalAmount: payment.total_amount ?? null, issuer: payment.issuer ?? null, paidAt: payment.paid_at ?? null };
+      // A token is either a shop order or a donation.
+      const known = ordersStore().markPaid(payment.token, paid) || donationsStore().markPaid(payment.token, paid);
+      if (!known) this.logger.warn(`Paid token ${payment.token} has no saved order or donation (created outside this site?).`);
     }
     this.remember(deliveryId);
     // Fulfillment is manual for now: this line, and the KQRIS transaction list, say who paid for what.

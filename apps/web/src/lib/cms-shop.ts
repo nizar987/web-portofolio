@@ -1,5 +1,5 @@
-// CMS calls for products, photos and coupons (apps/api/src/admin/admin-shop.controller.ts).
-import { adminRequest } from "./cms";
+// CMS calls for products, photos, coupons, pre-order sign-ups and donations (apps/api/src/admin/admin-shop.controller.ts).
+import { adminRequest, type OrderStatus } from "./cms";
 import type { BillingPeriod, ProductStatus } from "./shop";
 
 export interface ProductInput {
@@ -83,3 +83,58 @@ export const setCouponActive = (token: string, code: string, active: boolean) =>
 
 export const deleteCoupon = (token: string, code: string) =>
   adminRequest<void>(token, `/admin/coupons/${encodeURIComponent(code)}`, { method: "DELETE" });
+
+export interface AdminPreorder {
+  id: number;
+  productSlug: string;
+  productName: string;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+
+export const listPreorders = (token: string) => adminRequest<AdminPreorder[]>(token, "/admin/preorders");
+
+export const deletePreorder = (token: string, id: number) => adminRequest<void>(token, `/admin/preorders/${id}`, { method: "DELETE" });
+
+export interface GoalInput {
+  title: string;
+  description: string;
+  target: number;
+  active: boolean;
+}
+
+export interface AdminGoal extends GoalInput {
+  id: number;
+  raised: number;
+  donors: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminDonation {
+  token: string;
+  goalId: number | null;
+  name: string;
+  email: string;
+  message: string;
+  amount: number;
+  totalAmount: number;
+  status: OrderStatus;
+  issuer: string | null;
+  createdAt: string;
+  expiresAt: string | null;
+  paidAt: string | null;
+}
+
+export interface DonationsData {
+  goal: AdminGoal | null;
+  totalRaised: number;
+  donations: AdminDonation[];
+}
+
+export const listDonations = (token: string) => adminRequest<DonationsData>(token, "/admin/donations");
+
+/** Starts a new goal (progress from zero) or edits the current one. */
+export const saveGoal = (token: string, input: GoalInput, mode: "start" | "update") =>
+  adminRequest<AdminGoal>(token, "/admin/donations/goal", { method: mode === "start" ? "POST" : "PUT", body: JSON.stringify(input) });

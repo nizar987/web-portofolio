@@ -21,9 +21,9 @@ export const publicApiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost
 /** API base URL for server components; API_URL lets a deployment use a private address. */
 const serverApiUrl = process.env.API_URL ?? publicApiUrl;
 
-type Loaded<T> = { ok: true; data: T } | { ok: false; notFound: boolean };
+export type Loaded<T> = { ok: true; data: T } | { ok: false; notFound: boolean };
 
-async function load<T>(path: string): Promise<Loaded<T>> {
+export async function load<T>(path: string): Promise<Loaded<T>> {
   try {
     const response = await fetch(`${serverApiUrl}${path}`, { cache: "no-store" });
     if (!response.ok) return { ok: false, notFound: response.status === 404 };
