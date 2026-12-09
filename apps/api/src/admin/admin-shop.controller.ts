@@ -9,6 +9,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Put,
@@ -18,8 +19,10 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { couponsStore } from "../shop/coupons.store";
+import { donationsStore } from "../shop/donations.store";
+import { preordersStore } from "../shop/preorders.store";
 import { MAX_IMAGES_PER_PRODUCT, productsStore } from "../shop/products.store";
-import { CouponActiveDto, CreateCouponDto, CreateProductDto, ProductDto } from "./admin-shop.dto";
+import { CouponActiveDto, CreateCouponDto, CreateProductDto, GoalDto, ProductDto } from "./admin-shop.dto";
 import { AdminGuard } from "./admin.guard";
 import { detectImageType } from "./image-type";
 
@@ -127,5 +130,36 @@ export class AdminShopController {
   @HttpCode(HttpStatus.NO_CONTENT)
   deleteCoupon(@Param("code") code: string) {
     if (!couponsStore().remove(code)) throw new NotFoundException("Coupon not found");
+  }
+
+  @Get("preorders")
+  listPreorders() {
+    return preordersStore().list();
+  }
+
+  @Delete("preorders/:id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deletePreorder(@Param("id", ParseIntPipe) id: number) {
+    if (!preordersStore().remove(id)) throw new NotFoundException("Sign-up not found");
+  }
+
+  @Get("donations")
+  listDonations() {
+    const store = donationsStore();
+    return { goal: store.currentGoal() ?? null, totalRaised: store.totalRaised(), donations: store.list() };
+  }
+
+  /** Starts a new goal; its progress bar starts from zero. */
+  @Post("donations/goal")
+  startGoal(@Body() dto: GoalDto) {
+    return donationsStore().startGoal(dto);
+  }
+
+  /** Edits the current goal and keeps what it has raised. */
+  @Put("donations/goal")
+  updateGoal(@Body() dto: GoalDto) {
+    const goal = donationsStore().updateGoal(dto);
+    if (!goal) throw new NotFoundException("There is no goal yet. Start one first.");
+    return goal;
   }
 }

@@ -55,6 +55,43 @@ const SCHEMA = `
     max_uses INTEGER,
     created_at TEXT NOT NULL
   );
+
+  -- Free pre-order sign-ups (see preorders.store.ts for the apps that take them).
+  CREATE TABLE IF NOT EXISTS preorders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_slug TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE (product_slug, email)
+  );
+
+  -- The goal with the highest id is the current one; starting a new goal resets the progress bar.
+  CREATE TABLE IF NOT EXISTS donation_goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    target INTEGER NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS donations (
+    token TEXT PRIMARY KEY,
+    goal_id INTEGER,
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL,
+    message TEXT NOT NULL DEFAULT '',
+    amount INTEGER NOT NULL,
+    total_amount INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    issuer TEXT,
+    created_at TEXT NOT NULL,
+    expires_at TEXT,
+    paid_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS donations_goal ON donations (goal_id, status);
 `;
 
 interface SeedProduct {

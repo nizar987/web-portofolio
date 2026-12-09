@@ -22,6 +22,21 @@ export class CheckoutDto {
   coupon?: string;
 }
 
+export class PreorderDto {
+  @Matches(SLUG_PATTERN)
+  @MaxLength(60)
+  slug!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  name?: string;
+
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+}
+
 export class QuoteDto {
   @Matches(SLUG_PATTERN)
   @MaxLength(60)
